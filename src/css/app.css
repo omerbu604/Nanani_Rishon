@@ -181,6 +181,18 @@ tr.me td{background:#2a1a10}tr.me td:first-child{background:#2a1a10;color:var(--
 .vid:hover .vplay{transform:translate(-50%,-62%) scale(1.08)}
 .vid .vt{position:absolute;inset-inline:0;bottom:0;padding:14px 16px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
 .vid .vt small{display:block;color:var(--or2);font-weight:700;font-size:13px}.vid .vt b{font:800 17px/1.3 Rubik}
+/* full box score: the name column stays put, the numbers scroll sideways */
+.fbw{padding:0;overflow:hidden}
+.fb{font-size:13px}.fb th,.fb td{padding:9px 6px;text-align:center}.fb th{cursor:default;font-size:12px}
+.fb th:first-child,.fb td:first-child{text-align:start;padding-inline:14px 10px;max-width:10.5em;overflow:hidden;text-overflow:ellipsis;z-index:1}
+.fb th:first-child::after,.fb td:first-child::after{content:"";position:absolute;inset-block:0;inset-inline-end:0;width:1px;background:var(--line)}
+.fb td:not(:first-child){direction:ltr}.fb td b{font-weight:800;color:var(--ink)}
+.fb td small{display:inline-block;min-width:1.5em;color:var(--mute);font:500 11px Rubik}
+.fb tr.sub td{padding-block:6px;font:700 11px Heebo;color:var(--mute);background:var(--card2);letter-spacing:.02em}.fb tr.sub td:first-child{background:var(--card2)}
+.fb tr.tm td{color:var(--mute)}.fb tr.tm td:first-child{font-weight:500}
+.fb tr.tot td{font-weight:800;border-top:2px solid var(--line);background:var(--card2)}.fb tr.tot td:first-child{background:var(--card2);color:var(--or2)}
+.fb tr.pct td{color:var(--mute);font-size:12px;border-bottom:0}.fb tr.pct td:first-child{font-weight:500}
+.fbn{margin-top:10px;font-size:12px;line-height:1.6}
 .qt{font-size:13px}.qt th,.qt td{text-align:center;padding:8px 5px}.qt td:first-child{white-space:normal;min-width:6.5em;text-align:start}.qt td.w{color:var(--or);font-weight:800}
 .seg.sm button{padding:8px 13px}
 .rk.pk .rr{grid-template-columns:9em minmax(0,1fr) 3em}

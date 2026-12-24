@@ -1,5 +1,5 @@
 // Reads the app's data straight out of src/js/app.js, without a browser.
-// The data lives there as plain literals (G, P, TT, OT, TB, M, BX, XN, PV);
+// The data lives there as plain literals (G, P, TT, OT, TB, M, BX, XN, FB, PV);
 // this pulls each literal out and evaluates it on its own.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -46,11 +46,11 @@ export function loadData(file = APP_JS) {
   const ME = get('ME');
   ctx.ME = ME;
   const raw = {};
-  for (const k of ['TEAMS', 'G', 'P', 'TT', 'OT', 'TB', 'M', 'BX', 'XN', 'PV']) raw[k] = get(k);
+  for (const k of ['TEAMS', 'G', 'P', 'TT', 'OT', 'TB', 'M', 'BX', 'XN', 'FB', 'PV']) raw[k] = get(k);
   // the same shapes the app builds
   const G = raw.G.map((a, i) => ({ i, d: a[0], t: a[1], c: a[2], r: a[3], o: a[4], h: !!a[5], us: a[6], th: a[7], note: a[8] || '', done: a[6] != null }));
   const M = raw.M.map((a) => ({ ty: a[0], iso: a[1], s: a[2], t: a[3], p: a[4], u: a[5], show: a[6] || '' }));
-  return { ME, raw, G, M, P: raw.P, TT: raw.TT, OT: raw.OT, TB: raw.TB, BX: raw.BX, XN: raw.XN, PV: raw.PV, TEAMS: raw.TEAMS, src };
+  return { ME, raw, G, M, P: raw.P, TT: raw.TT, OT: raw.OT, TB: raw.TB, BX: raw.BX, XN: raw.XN, FB: raw.FB, PV: raw.PV, TEAMS: raw.TEAMS, src };
 }
 
 // ---- Israel time ----

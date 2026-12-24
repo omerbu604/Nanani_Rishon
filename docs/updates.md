@@ -2,19 +2,18 @@
 
 For a scheduled Claude run. You start in a fresh clone of this repository and remember nothing from earlier runs; everything you need is in this file and in `CLAUDE.md`.
 
-There are three kinds of run. Your prompt says which one you are:
+There are two scheduled tasks. Your prompt says which one you are:
 
-| Run | When | Section |
-|---|---|---|
-| DAILY | every evening (it stops by itself on game days) | 5 |
-| PRE-GAME | 3 hours before tip-off | 6 |
-| POST-GAME | 2 hours after tip-off | 7 |
+| Run | When (Israel time) | What it does | Section |
+|---|---|---|---|
+| DAILY | every evening, 18:52 | media, other teams' results, the standings, the schedule. Stops by itself on game days | 5 |
+| GAME-DAY CHECK | every day, 16:30 and 22:30 | asks `npm run status` what to do: the PRE-GAME update (section 6), the POST-GAME update (section 7), or nothing | 8 |
 
 ## 1. What you may change
 
 You keep the **data** current. You do not change the design or the code.
 
-- `src/js/app.js` – only the data at the top of the file: `G`, `P`, `TT`, `OT`, `TB`, `M`, `BX`, `XN`, `PV`, and the wording of the insight sentences inside `INS`.
+- `src/js/app.js` – only the data at the top of the file: `G`, `P`, `TT`, `OT`, `TB`, `M`, `BX`, `XN`, `PV`, the wording of the insight sentences inside `INS`, and `FB` – but `FB` only through `npm run box`, never by hand.
 - `src/index.html` – only two sentences: the note under the standings table (`מצב הטבלה ב־…`) and the footer note (`נתונים נכונים ל־…`).
 
 Nothing else: no CSS, no other JavaScript, no `scripts/`, no `docs/`, no icons, no `DEFLOGO`, `APPICON` or the game-day video. If something outside the data looks wrong, write it in your report and leave it.
@@ -26,7 +25,7 @@ npm ci
 npm run status
 ```
 
-`npm run status` prints the time in Israel (the machine's own clock is UTC – use the printed one), the next game, what is missing in the data, and the per-game scheduled tasks that should exist.
+`npm run status` prints the time in Israel (the machine's own clock is UTC – use the printed one), the next game, what each kind of run should do right now, and what is missing in the data.
 
 ## 3. Rules that always apply
 
@@ -52,6 +51,7 @@ All in `src/js/app.js`. The comments above each block there are part of the form
 - **`TB`** – standings, 14 rows `[team, wins, losses]`. Our row uses `ME`.
 - **`M`** – media, newest first is not required (the app sorts): `[type 'art'|'vid'|'pod', date, source in Hebrew, short title, short summary, https link]`, plus `'rbk'` as a 7th field for episodes of the podcast ראשונים בכתום. Or Shkedy's pieces carry the source `'וואלה · אור שקדי'`.
 - **`BX`** – box score per game, keyed by the game's index in `G`: `q` quarter points `[[ours],[theirs]]` (a 5th value is overtime); `t` and `o` our and their totals `[2P, 2PA, 3P, 3PA, FT, FTA, REB, AST, STL, BLK, TOV, INDEX]`; `p` our players `[#, min, pts, reb, ast, stl, index]`; `x` the opponent's top 3 by index `[name, pts, reb, ast, index]`; `v` the Sport5 video page `[link, title]`; `a` one main article `[link, source, title]`.
+- **`FB`** – the full statistics tables of both teams for the game page, keyed by the game's index in `G`. **Never typed by hand:** `npm run box` reads the league's game page, checks that every column adds up to the league's own totals row, and writes the entry. `npm run verify` then checks `FB` against `G` and `BX`, so the three always agree.
 - **`XN`** – names of players who appear in an old box score but are no longer in `P`.
 - **`PV`** – game-day preview, keyed by the game's index in `G`. Follow the newest existing entry exactly: `venue`, `tv`, `coach`, `last` (the opponent's last result), `opp` (their league totals: `g`, `pts`, `pa`, `fg` = 2P+3P `[made, attempted]`, `tp`, `ft`, `reb`, `orb` = their own offensive rebounds, `ast`, `stl`, `tov`), `prev` (last season's meetings `[date, home 1/0, us, them]`), `prevS`, `all` (all-time wins `[us, them]`), `k3`, `watch` (about 5 opponent players `[name, role, stat line, one sentence]`), `duel` (2 position match-ups `[our jersey #, opponent name, label, rows [label, key in P, opponent value]]`; keys: `pts reb ast stl blk min fg p2 tp ft`), `them` / `us` (verified squad news), `art` (2–3 articles `[date or '', source, title, summary, link]`), `src`.
 - **`INS`** – the insight cards. The numbers in them are computed from the data; the sentences around them are written by hand. After any change, re-read every sentence and fix or replace what is no longer true. The first card is the one on the home screen.
@@ -61,7 +61,7 @@ League team ids 2026–27: Hapoel Jerusalem 2114, Hapoel Tel Aviv 2112, Galil El
 ### Where the numbers come from
 
 - Games, scores, times, standings, roster: <https://basket.co.il/team.asp?TeamId=2122>. **On that site a listed score is AWAY–HOME: the second number is the home team's.** An unplayed game shows date and tip-off time; `לא סופי` means the time is not final yet. Cross-check results with the news.
-- One game: `https://basket.co.il/game-zone.asp?GameId=…` (game ids are linked from the team page). Ask WebFetch to output the column headers exactly as the page shows them and the rows in page order. Usual order: דק, נק, 2pt ק/נ, %, 3pt ק/נ, %, עונשין ק/נ, %, הג (defensive rebounds), הת (offensive), סהכ, עבירות של, עבירות על, חט (steals), אב (turnovers), אס (assists), חסימות של (blocks), חסימות על, מדד, +/-. If you get a pre-game copy of the page, retry with an extra parameter such as `&cYear=2027`.
+- One game: `https://basket.co.il/game-zone.asp?GameId=…` (game ids are linked from the team page). **Do not copy its numbers by hand – run `npm run box -- <G index>`** (section 7). It finds the game on the league site by its date, reads both teams' tables, and prints the final score, the quarter scores and ready-made `BX` lines. Its columns, for reference: דק, נק, 2pt קלע/זרק, 3pt, עונשין, הג (defensive rebounds), הת (offensive), סהכ, עבירות של, עבירות על, חט (steals), אב (turnovers), אס (assists), חסימות של (blocks), חסימות על, מדד, +/-.
 - Season averages and team totals, ours and any opponent's: `https://bsl.org.il/team.asp?TeamId=<id>&sType=FA`.
 - Last season's meetings: `https://basket.co.il/opponents.asp?cTeam1=..&cTeam2=..` (AWAY–HOME again – confirm each winner with a news report). All-time record: the basket.co.il preview page of the game.
 
@@ -84,10 +84,10 @@ Fetch each candidate to confirm its date and that it is about our team. Skip lin
 
 ## 5. DAILY
 
-1. `npm run status`. If it says **STOP** (there is a game today), stop: publish nothing, send nothing. The per-game runs handle game days.
-2. **Schedule check – every day.** Read the team page. For every game in the next 21 days: if the league shows a final date and tip-off time that differs from `G`, or `G` has no time yet, correct `G`. Then run `npm run status` again and do section 8 (the per-game scheduled tasks).
+1. `npm run status`. If the line `IF THIS IS THE DAILY RUN` says **STOP** (there is a game today), stop: publish nothing, send nothing. The game-day check handles game days.
+2. **Schedule check – every day.** Read the team page. For every game in the next 21 days: if the league shows a final date and tip-off time that differs from `G`, or `G` has no time yet, correct `G`. (The game-day check reads the date and time from `G`, so a wrong date there means a missed update.)
 3. **Decide whether there is anything else to update.** Yes if any of these is true:
-   - a game was played and its score is not in `G`, or its box score is not in `BX` (catch-up – do section 7 for that game);
+   - `npm run status` lists something under "Missing in the data": a played game without its score, its box score (`BX`) or its full statistics tables (`FB`) – catch up with section 7 for that game; if only `FB` is missing, `npm run box` alone does it;
    - there is a game tomorrow (refresh standings, injuries and news, and build or refresh its `PV` preview as in section 6);
    - the footer date is 3 or more days old (refresh standings and totals);
    - the media sweep finds an item about the team that is not in `M`.
@@ -96,7 +96,7 @@ Fetch each candidate to confirm its date and that it is about our team. Skip lin
 
 ## 6. PRE-GAME
 
-Your prompt names the game.
+The status line (or your prompt) names the game.
 
 1. Media and preview sweep (section 4), plus the game's preview page on basket.co.il and a search that adds the opponent's name. Look for: injuries, players out or doubtful, new signings, the TV channel, the opponent's form.
 2. Edit the data:
@@ -108,13 +108,15 @@ Your prompt names the game.
 
 ## 7. POST-GAME
 
-Your prompt names the game.
+The status line (or your prompt) names the game and its index in `G`.
 
-1. **Is it final?** Check the team page, the game page and the news (Sport5, ONE, Walla, Sport1). If not final yet, wait 10 minutes (`sleep 590`) and check again; repeat for up to 2 hours. If it is still not final, report that and stop – the next DAILY run will catch up.
-2. Collect from the league game page: final score, quarter scores, the full box score of both teams. Collect the recap links.
+1. **Is it final, and are the league's statistics ready?** Run `npm run box -- <G index>`. It answers both: it refuses a game that is still being played or whose tables are not complete, and says why. If it refuses, also look at the team page and the news (Sport5, ONE, Walla, Sport1); wait 10 minutes (`sleep 590`) and run it again; repeat for up to 2 hours.
+   - Still no tables after 2 hours, but the game is over: put only the final score into `G` (from the league's team page, or confirmed by two news sources), add the recap to `M`, update `TB` and the date notes, publish, and say in the report that the statistics are still missing. The next run finds them under "Missing in the data".
+   - The game itself was not played or not finished: report that and stop.
+2. When it succeeds, `npm run box` has written the game's full tables into `FB` and printed the final score, the quarter scores and the `BX` lines (`q`, `t`, `o`, `p`, `x`) taken from the same page. Use exactly those numbers. Collect the recap links.
 3. Edit the data:
    - `G`: our score, their score, and the note (top scorers and one line on how the game was decided);
-   - `BX`: this game's entry – `q`, `t`, `o`, `p`, `x`, then `v` (find the Sport5 game page on <https://www.sport5.co.il/liga.aspx?FolderID=2595> or `playbasket.sport5.co.il/?GameID=…&FLNum=21`) and `a` (one major article; prefer Or Shkedy at Walla, otherwise ONE, Israel Hayom or Sport1);
+   - `BX`: this game's entry – paste the printed `q`, `t`, `o`, `p`, `x`, then add `v` (find the Sport5 game page on <https://www.sport5.co.il/liga.aspx?FolderID=2595> or `playbasket.sport5.co.il/?GameID=…&FLNum=21`) and `a` (one major article; prefer Or Shkedy at Walla, otherwise ONE, Israel Hayom or Sport1);
    - `P`: add this game's box-score numbers to each player's season totals; games played, minutes average and index average too;
    - `TT`, `OT`: add this game's team totals;
    - `TB`: the standings after the round;
@@ -124,25 +126,17 @@ Your prompt names the game.
 4. Check against the league's own averages and team totals on <https://bsl.org.il/team.asp?TeamId=2122&sType=FA> once that page has caught up.
 5. Publish (section 9). Report (section 10): the result, the MVP, top performers, 2–3 key statistics, what needs improving.
 
-The MVP card, the charts and the win celebration appear by themselves once `G` and `BX` are filled.
+The MVP card, the charts, the win celebration and the full statistics table of both teams appear by themselves once `G`, `BX` and `FB` are filled.
 
-## 8. The per-game scheduled tasks (DAILY does this)
+## 8. GAME-DAY CHECK
 
-Every upcoming game with a final tip-off time gets two one-off runs: PRE-GAME 3 hours before tip-off and POST-GAME 2 hours after. `npm run status` lists exactly which should be waiting, soonest first, with name, run time (UTC) and prompt.
+This run starts twice every day, at 16:30 and 22:30 Israel time. Most days there is no game and it has nothing to do.
 
-The owner's account holds a small fixed set of one-off scheduled tasks for this – "slots" – that already carry this repository, the right environment and the model. Their names start with `אפליקציה · לפני המשחק` (PRE-GAME slots) and `אפליקציה · אחרי המשחק` (POST-GAME slots). **You never create tasks** (a task created from inside a run would not have the repository). You re-arm the slots: after a slot has run, it is free and gets the next game.
+1. Run `node scripts/status.mjs` (no install needed for this) and read the line that starts with `IF THIS IS THE GAME-DAY CHECK`.
+2. If it says **STOP**: answer with one short Hebrew line (for example "אין משחק היום") and end the run. Read nothing else, install nothing, publish nothing, send no notification.
+3. If it says **do PRE-GAME** or **do POST-GAME**: it names the game. Run `npm ci`, read the rest of this file, and do section 6 or section 7 for that game, then publish (section 9) and report (section 10).
 
-Tools: `mcp__Claude_Code_Remote__list_triggers` and `mcp__Claude_Code_Remote__update_trigger` (load them with ToolSearch if needed).
-
-1. List the triggers (ask for enough results to see them all). Look only at tasks whose names start with `אפליקציה · לפני המשחק` or `אפליקציה · אחרי המשחק`. A slot is **waiting** if it is on and has not run yet; otherwise it is **free** (it already ran, or it is off).
-2. Go through the status list, soonest first. For each task in it:
-   - a waiting slot has exactly that name → if its run time differs from the list, `update_trigger` its `run_once_at`; otherwise nothing to do;
-   - no slot has that name → take a free slot **of the same kind** and `update_trigger` it with the listed `name`, `prompt` and `run_once_at`, and `enabled: true`;
-   - no free slot of that kind → leave it. A slot frees up after the next game and the following DAILY run will arm it. Mention it in your report only if that game is less than 3 days away.
-3. A waiting slot whose name is not in the status list (the game was moved or postponed): re-arm it for a listed task that still has no slot, or else turn it off (`enabled: false`).
-4. After your changes no two waiting slots may have the same name.
-5. **Never touch a task whose name does not start with `אפליקציה · `**, and never change `אפליקציה · עדכון יומי` (that is the DAILY run itself). Other tasks belong to the owner's other automations.
-6. If a tool is missing or a call fails, try once more at most, then say so in the report and in the notification (section 10).
+The decision is made by the script from the dates and times in `G` and from what is already in the data – do not second-guess it, and do not do a PRE-GAME or POST-GAME update it did not ask for.
 
 ## 9. Publish
 
@@ -166,5 +160,5 @@ npm run live                            # waits until the new version is on the 
 
 ## 10. Report
 
-- Your **final message** is the report, in Hebrew, short: what changed (result, key numbers, MVP, new insight, new media items with source names, preview built, tasks created), or that nothing was needed. Include anything you could not verify or reach.
-- If you published something, or something needs the owner (a failed check you could not resolve, a missing tool, an unreachable league site), also send the same summary in 1–3 Hebrew lines with the `PushNotification` tool, if the tool exists. A DAILY run that changed nothing sends no notification.
+- Your **final message** is the report, in Hebrew, short: what changed (result, key numbers, MVP, new insight, new media items with source names, preview built), or that nothing was needed. Include anything you could not verify or reach.
+- If you published something, or something needs the owner (a failed check you could not resolve, a missing tool, an unreachable league site), also send the same summary in 1–3 Hebrew lines with the `PushNotification` tool, if the tool exists. A run that changed nothing sends no notification.

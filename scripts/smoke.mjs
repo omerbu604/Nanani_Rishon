@@ -12,7 +12,8 @@ const html = readFileSync(WWW + 'index.html', 'utf8').replace(/<script\b[^>]*\bs
 const appJs = readFileSync(WWW + 'js/app.js', 'utf8');
 let D;
 try { D = loadData(WWW + 'js/app.js'); } catch (e) { console.error('✖ screen check: the data in app.js could not be read – ' + e.message); process.exit(1); }
-const { G, P, M, TB, BX, PV, ME } = D;
+const { G, P, M, TB, BX, FB, PV, ME } = D;
+const sum = (a) => a.reduce((t, v) => t + v, 0);
 
 const BAD = /\bundefined\b|\bNaN\b|\[object |\bInfinity\b|\bnull\b/;
 const BAD_ATTR = /="(undefined|NaN|null)"|:\s*NaN|NaN%/;
@@ -78,6 +79,24 @@ async function scenario(label, when) {
       for (const k of [3, 4, 6, 2]) { const b = doc.querySelector(`#sp [data-pk="${k}"]`); if (!b) { fail(`game sheet ${g.d}: player chart buttons are missing`); break; } click(b); }
       look($('sp'), `game sheet ${g.d} ${g.o} (player charts)`);
     }
+    if (g.done && BX[g.i] && FB[g.i]) {
+      // the full statistics table: our team first, then the opponent's after a tap
+      for (const side of ['u', 'o']) {
+        if (side === 'o') { const b = doc.querySelector('#sp [data-fb="o"]'); if (!b) { fail(`game sheet ${g.d}: no button for the opponent's statistics`); break; } click(b); }
+        const box = doc.querySelector('#sp #fb-s'), rows = FB[g.i][side], pl = rows.filter((r) => r[0] !== '');
+        if (!box) { fail(`game sheet ${g.d}: the full statistics table is missing`); break; }
+        const txt = look(box, `game sheet ${g.d} ${g.o} (full statistics, ${side === 'u' ? 'ours' : 'theirs'})`) || '';
+        const on = box.querySelector('.seg button.on');
+        if (!on || on.dataset.fb !== side) fail(`game sheet ${g.d}: the statistics did not switch to ${side === 'u' ? 'our team' : 'the opponent'}`);
+        const got = box.querySelectorAll('tbody tr:not(.sub):not(.tm):not(.tot):not(.pct)').length;
+        if (got !== pl.length) fail(`game sheet ${g.d}: ${got} player rows in the statistics table for ${pl.length} players`);
+        for (const r of pl) if (!txt.includes(r[1])) { fail(`game sheet ${g.d}: ${r[1]} is missing from the statistics table`); break; }
+        const tot = box.querySelector('tr.tot'), pts = sum(rows.map((r) => r[4]));
+        if (!tot || +tot.cells[2].textContent !== pts || pts !== (side === 'u' ? g.us : g.th)) fail(`game sheet ${g.d}: the totals row of the statistics table does not show the final score`);
+        const width = box.querySelector('thead tr').cells.length;
+        for (const tr of box.querySelectorAll('tbody tr')) { const n = [...tr.cells].reduce((s, c) => s + (c.colSpan || 1), 0); if (n !== width) { fail(`game sheet ${g.d}: a statistics row has ${n} cells, the header has ${width}`); break; } }
+      }
+    } else if (g.done && FB[g.i] === undefined && doc.querySelector('#sp #fb-s')) fail(`game sheet ${g.d}: a statistics table is shown without data`);
     click(doc.querySelector('#sp .x'));
   }
   for (const b of [...doc.querySelectorAll('#gf button')]) { click(doc.querySelector(`#gf [data-f="${b.dataset.f}"]`)); look($('gl'), `games filter ${b.dataset.f}`); }
@@ -114,6 +133,7 @@ async function scenario(label, when) {
   if (gd && !t.includes(gd.o)) fail(`game-day screen does not show ${gd.o}`);
   if (gd && PV[gd.i] && !t.includes('שלושה מפתחות למשחק')) fail(`game-day screen: the preview for ${gd.o} is not shown`);
   if (gd && gd.done && BX[gd.i] && !t.includes('רבע אחרי רבע')) fail(`game-day screen: the box score for ${gd.o} is not shown`);
+  if (gd && gd.done && BX[gd.i] && FB[gd.i]) { const o = doc.querySelector('#fb-g [data-fb="o"]'); if (!o) fail(`game-day screen: the full statistics table for ${gd.o} is not shown`); else { click(o); look(doc.querySelector('#fb-g'), 'game-day screen (opponent statistics)'); if (doc.querySelectorAll('#fb-g tbody tr:not(.sub):not(.tm):not(.tot):not(.pct)').length !== FB[gd.i].o.filter((r) => r[0] !== '').length) fail('game-day screen: the opponent statistics table has the wrong number of rows'); } }
   await sleep(30);
   w.close();
 }

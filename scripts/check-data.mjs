@@ -12,7 +12,7 @@ const sum = (a) => a.reduce((s, v) => s + v, 0);
 
 let D;
 try { D = loadData(); } catch (e) { console.error('✖ app.js data could not be read: ' + e.message); process.exit(1); }
-const { ME, raw, G, P, TT, OT, TB, M, BX, XN, PV, TEAMS } = D;
+const { ME, raw, G, P, TT, OT, TB, M, BX, XN, FB, PV, TEAMS } = D;
 const today = ilParts().date;
 
 // ---- G: games ----
@@ -169,6 +169,56 @@ for (const [key, b] of Object.entries(BX)) {
   }
 }
 for (const g of G) if (g.done && !BX[g.i]) warn(`G[${g.i}] (${g.d} ${g.o}): played, but there is no box score in BX yet`);
+
+// ---- FB: the full box scores of both teams (written by "npm run box" from the league's game page) ----
+const BXCOLS = ['2-pointers made', '2-pointers tried', '3-pointers made', '3-pointers tried', 'free throws made', 'free throws tried', 'rebounds', 'assists', 'steals', 'blocks', 'turnovers', 'index'];
+for (const [key, f] of Object.entries(FB)) {
+  const i = +key, g = G[i], at = `FB[${key}]`;
+  if (!g) { err(`${at}: there is no game with that index in G`); continue; }
+  if (!g.done) { err(`${at}: game ${g.d} has a full box score but no final score in G`); continue; }
+  const here = `${at} (${g.d} ${g.o})`, b = BX[i];
+  if (!isInt(f.id) || f.id < 1) err(`${here}: id (the league's game id) is missing`);
+  const periods = b && Array.isArray(b.q) && Array.isArray(b.q[0]) ? b.q[0].length : null;
+  for (const [side, score, bk, whose] of [['u', g.us, 't', 'our'], ['o', g.th, 'o', 'their']]) {
+    const rows = f[side];
+    if (!Array.isArray(rows) || rows.length < 6) { err(`${here}: ${side} (${whose} rows) is missing or too short`); continue; }
+    const badRow = rows.find((r) => !Array.isArray(r) || r.length !== 22 || !(r[0] === '' || isInt(r[0])) || typeof r[1] !== 'string' || !r[1] || !r.slice(2, 20).every(isInt) || !Number.isInteger(r[20]) || !Number.isInteger(r[21]));
+    if (badRow) { err(`${here}: ${side} row ${JSON.stringify(badRow).slice(0, 70)} is not a full row (22 values) – run "npm run box -- ${i}" instead of typing it`); continue; }
+    const pl = rows.filter((r) => r[0] !== '');
+    if (rows.length - pl.length > 1) err(`${here}: ${side} has more than one team line`);
+    if (new Set(pl.map((r) => r[0])).size !== pl.length) err(`${here}: ${side} has a shirt number twice`);
+    if (pl.filter((r) => r[2] === 1).length !== 5 || pl.some((r) => r[2] !== 0 && r[2] !== 1)) err(`${here}: ${side} must mark exactly 5 starters`);
+    for (const r of rows) {
+      if (r[5] > r[6] || r[7] > r[8] || r[9] > r[10]) err(`${here}: ${r[1]} has more makes than attempts`);
+      if (r[4] !== 2 * r[5] + 3 * r[7] + r[9]) warn(`${here}: ${r[1]} – the league lists ${r[4]} points but shots worth ${2 * r[5] + 3 * r[7] + r[9]} (shown as the league has it)`);
+    }
+    const col = (k) => sum(rows.map((r) => r[k]));
+    if (col(4) !== score) err(`${here}: ${whose} points add up to ${col(4)}, final score is ${score}`);
+    if (periods && col(3) !== 200 + 25 * (periods - 4)) err(`${here}: ${whose} minutes add up to ${col(3)}, a game of ${periods} periods has ${200 + 25 * (periods - 4)}`);
+    if (b && Array.isArray(b[bk]) && b[bk].length === 12) {
+      const tot = [col(5), col(6), col(7), col(8), col(9), col(10), col(11) + col(12), col(17), col(15), col(18), col(16), col(20)];
+      tot.forEach((v, k) => { if (v !== b[bk][k]) err(`${here}: ${whose} ${BXCOLS[k]} add up to ${v}, BX[${i}].${bk} says ${b[bk][k]}`); });
+    }
+    if (side === 'u') {
+      for (const r of pl) if (!known(r[0])) err(`${here}: our #${r[0]} ${r[1]} is not in P or XN`);
+      if (b && Array.isArray(b.p)) {
+        for (const p of b.p) {
+          const r = pl.find((x) => x[0] === p[0]);
+          if (!r) err(`${here}: #${p[0]} is in BX[${i}].p but not in the full box score`);
+          else if ([r[3], r[4], r[11] + r[12], r[17], r[15], r[20]].some((v, k) => v !== p[k + 1])) err(`${here}: #${p[0]} ${r[1]} differs between BX[${i}].p and the full box score`);
+        }
+        for (const r of pl) if (r[3] > 0 && !b.p.some((p) => p[0] === r[0])) err(`${here}: #${r[0]} ${r[1]} played but is not in BX[${i}].p`);
+      }
+    } else if (b && Array.isArray(b.x)) {
+      for (const x of b.x) {
+        const r = pl.find((y) => y[1] === x[0]);
+        if (!r) warn(`${here}: "${x[0]}" from BX[${i}].x is not in the full box score under that spelling`);
+        else if ([r[4], r[11] + r[12], r[17], r[20]].some((v, k) => v !== x[k + 1])) err(`${here}: ${x[0]} differs between BX[${i}].x and the full box score`);
+      }
+    }
+  }
+}
+for (const g of G) if (g.done && !FB[g.i]) warn(`G[${g.i}] (${g.d} ${g.o}): played, but the full box score is missing – run "npm run box"`);
 // when every league game has its box score, the season totals must be the sum of the games
 if (bxLg.n === NG && NG > 0) {
   const map = [[2, 2, '3P'], [3, 3, '3PA'], [4, 4, 'FT'], [5, 5, 'FTA'], [7, 8, 'AST'], [8, 9, 'STL'], [9, 10, 'BLK'], [10, 11, 'TOV']];
@@ -228,4 +278,4 @@ if (errors.length) {
   for (const e of errors) console.error('  ✖ ' + e);
   process.exit(1);
 }
-console.log(`✔ data check passed – ${G.length} games (${W}–${L} in the league), ${P.length} players, ${M.length} media items, ${Object.keys(BX).length} box scores, ${Object.keys(PV).length} previews${warnings.length ? `, ${warnings.length} warning${warnings.length > 1 ? 's' : ''}` : ''}`);
+console.log(`✔ data check passed – ${G.length} games (${W}–${L} in the league), ${P.length} players, ${M.length} media items, ${Object.keys(BX).length} box scores (${Object.keys(FB).length} with full tables), ${Object.keys(PV).length} previews${warnings.length ? `, ${warnings.length} warning${warnings.length > 1 ? 's' : ''}` : ''}`);
