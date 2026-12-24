@@ -474,21 +474,22 @@ function plBlock(gi,k,id){const b=BX[gi],l=b.p.slice().sort((a,c)=>c[k]-a[k]||c[
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;const t=$(b.dataset.pt);if(t)t.outerHTML=plBlock(+b.dataset.pg,+b.dataset.pk,b.dataset.pt)});
 const vidCard=v=>`<a class="vid" href="${esc(v[0])}" target="_blank" rel="noopener"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"><circle cx="160" cy="90" r="34"/><path d="M160 0v180"/><path d="M0 40h50a50 50 0 0 1 0 100H0M320 40h-50a50 50 0 0 0 0 100h50"/></g></svg><span class="vplay"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="#160800"/></svg></span><span class="vt"><small>וידאו · ספורט 5</small><b>${esc(v[1])}</b></span></a>`;
 const artCard=(u,s,t,p,d)=>`<a class="card mc" href="${esc(u)}" target="_blank" rel="noopener"><span class="ty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${MI.art[1]}"/></svg>${d?'כתבה · '+fdm(d):'כתבה'}</span><span class="t">${esc(t)}</span>${p?`<p>${esc(p)}</p>`:''}<span class="src">${esc(s)}</span></a>`;
-/* full box score of one team, exactly as the league publishes it: starters, bench, team line, totals, percentages */
-const FBH=['דק׳','נק׳','2 נק׳','3 נק׳','עונשין','ר״ה','ר״ת','ריב׳','אס׳','חט׳','אב׳','חס׳','נח׳','עב׳','נס׳','מדד','<bdo dir="ltr">+/-</bdo>'];
-const sgn=v=>v>0?'+'+v:String(v);
-const fbVals=r=>[r[3],`<b>${r[4]}</b>`,r[5]+'/'+r[6],r[7]+'/'+r[8],r[9]+'/'+r[10],r[11],r[12],r[11]+r[12],r[17],r[15],r[16],r[18],r[19],r[13],r[14],r[20]];
-const fbTr=(c,nm,v)=>`<tr${c?` class="${c}"`:''}><td>${nm}</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+/* full box score of one team, laid out like the league's own table: grouped columns, made/tried with its percentage */
+const FBN=20,FBC=['','','fbg','fbp','fbg','fbp','fbg','fbp','fbg','','','fbg','','fbg','','','fbg','','fbg',''];
+const FBHEAD='<thead><tr><th rowspan="2">שחקן</th><th rowspan="2">דק׳</th><th rowspan="2">נק׳</th><th colspan="2" class="fbg">2 נק׳</th><th colspan="2" class="fbg">3 נק׳</th><th colspan="2" class="fbg">עונשין</th><th colspan="3" class="fbg">ריבאונדים</th><th colspan="2" class="fbg">עבירות</th><th rowspan="2" class="fbg">חט׳</th><th rowspan="2">אב׳</th><th rowspan="2">אס׳</th><th colspan="2" class="fbg">חסימות</th><th rowspan="2" class="fbg">מדד</th><th rowspan="2"><bdo dir="ltr">+/-</bdo></th></tr>'
+ +'<tr class="h2"><th class="fbg">זרק/קלע</th><th>%</th><th class="fbg">זרק/קלע</th><th>%</th><th class="fbg">זרק/קלע</th><th>%</th><th class="fbg">הג׳</th><th>הת׳</th><th>סה״כ</th><th class="fbg">של</th><th>על</th><th class="fbg">של</th><th>על</th></tr></thead>';
+const sgn=v=>v>0?'+'+v:String(v),fbPct=(m,a)=>a?Math.round(m/a*100):0;
+const fbVals=r=>[r[3],`<b>${r[4]}</b>`,r[5]+'/'+r[6],fbPct(r[5],r[6]),r[7]+'/'+r[8],fbPct(r[7],r[8]),r[9]+'/'+r[10],fbPct(r[9],r[10]),r[11],r[12],r[11]+r[12],r[13],r[14],r[15],r[16],r[17],r[18],r[19],r[20]];
+const fbTr=(c,nm,v)=>`<tr${c?` class="${c}"`:''}><td>${nm}</td>${v.map((x,i)=>`<td${FBC[i]?` class="${FBC[i]}"`:''}>${x}</td>`).join('')}</tr>`;
 function fbBlock(gi,side,id){const rows=FB[gi][side],pl=rows.filter(r=>r[0]!==''),tm=rows.find(r=>r[0]===''),by=(a,c)=>c[3]-a[3]||c[4]-a[4];
- const T=k=>rows.reduce((t,r)=>t+r[k],0),pc=(m,a)=>T(a)?Math.round(T(m)/T(a)*100)+'%':'–';
- const one=r=>fbTr('',`<small>${r[0]}</small>${esc(r[1])}`,[...fbVals(r),sgn(r[21])]),sub=t=>`<tr class="sub"><td>${t}</td><td colspan="${FBH.length}"></td></tr>`;
+ const T=k=>rows.reduce((t,r)=>t+r[k],0);
+ const one=r=>fbTr('',`<small>${r[0]}</small>${esc(r[1])}`,[...fbVals(r),sgn(r[21])]),sub=t=>`<tr class="sub"><td>${t}</td><td colspan="${FBN}"></td></tr>`;
  const st=pl.filter(r=>r[2]).sort(by),bn=pl.filter(r=>!r[2]).sort(by);
  return `<div id="${id}"><div class="seg sm">${[['u',ME],['o',G[gi].o]].map(x=>`<button data-fb="${x[0]}" data-fg="${gi}" data-ft="${id}" class="${x[0]===side?'on':''}">${esc(x[1])}</button>`).join('')}</div>
- <div class="card fbw"><div class="scroll"><table class="fb"><thead><tr><th>שחקן</th>${FBH.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
+ <div class="card fbw"><div class="scroll"><table class="fb">${FBHEAD}<tbody>
  ${st.length?sub('חמישייה'):''}${st.map(one).join('')}${bn.length?sub('ספסל'):''}${bn.map(one).join('')}
- ${tm&&tm.slice(3,21).some(v=>v)?fbTr('tm','קבוצתי',['','','','','',...fbVals(tm).slice(5),'']):''}
+ ${tm&&tm.slice(3,21).some(v=>v)?fbTr('tm','קבוצתי',['','','','','','','','',...fbVals(tm).slice(8),'']):''}
  ${fbTr('tot','סה״כ',[...fbVals(['','',0,...Array.from({length:18},(_,i)=>T(i+3))]),''])}
- <tr class="pct"><td>אחוזים</td><td></td><td></td><td>${pc(5,6)}</td><td>${pc(7,8)}</td><td>${pc(9,10)}</td><td colspan="${FBH.length-5}"></td></tr>
  </tbody></table></div></div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b)return;const t=$(b.dataset.ft);if(t)t.outerHTML=fbBlock(+b.dataset.fg,b.dataset.fb,b.dataset.ft)});
 function gameDetail(g,ctx){const b=BX[g.i];if(!b)return '';const m=mvp(g),n=b.q[0].length,t=b.t,o=b.o;
@@ -504,7 +505,7 @@ function gameDetail(g,ctx){const b=BX[g.i];if(!b)return '';const m=mvp(g),n=b.q[
  <h3 class="dh">הקבוצות במספרים</h3><div class="card"><div class="lg2"><span style="color:var(--or)">${ME}</span><span style="color:var(--mute)">${esc(g.o)}</span></div><div class="duel">${rows.map(r=>dr(r[0],r[1],r[2],r[3]?x=>x.toFixed(1)+'%':x=>String(x))).join('')}</div></div>
  <h3 class="dh">השחקנים שלנו במשחק</h3>${plBlock(g.i,2,'pk-'+ctx)}
  ${b.x.length?`<h3 class="dh">הבולטים אצל ${esc(g.o)}</h3><div class="card"><div class="ox">${b.x.map(x=>`<div><b>${esc(x[0])}</b><span>${x[1]} נק׳ · ${x[2]} ריב׳ · ${x[3]} אס׳ · מדד ${x[4]}</span></div>`).join('')}</div></div>`:''}
- ${FB[g.i]?`<h3 class="dh">סטטיסטיקה מלאה</h3>${fbBlock(g.i,'u','fb-'+ctx)}<p class="note fbn">אפשר לגלול את הטבלה לצדדים. 2 נק׳, 3 נק׳ ועונשין: קלע/זרק · ר״ה/ר״ת: ריבאונד הגנה/התקפה · חט׳: חטיפות · אב׳: איבודים · חס׳/נח׳: חסם/נחסם · עב׳/נס׳: עבירות שביצע/שנסחטו עליו · <bdo dir="ltr">+/-</bdo>: ההפרש בתוצאה כשהיה על המגרש.</p>`:''}
+ ${FB[g.i]?`<h3 class="dh">סטטיסטיקה מלאה</h3>${fbBlock(g.i,'u','fb-'+ctx)}<p class="note fbn">אפשר לגלול את הטבלה לצדדים. זרק/קלע: כמה קלע מתוך כמה זרק, ולצידו האחוז · הג׳/הת׳: ריבאונד הגנה/התקפה · עבירות: של – שביצע, על – שנסחטו עליו · חסימות: של – שחסם, על – שנחסם לו · חט׳: חטיפות · אב׳: איבודים · אס׳: אסיסטים · <bdo dir="ltr">+/-</bdo>: ההפרש בתוצאה כשהיה על המגרש.</p>`:''}
  ${b.a?`<h3 class="dh">הכתבה המרכזית</h3>${artCard(b.a[0],b.a[1],b.a[2])}`:''}
  <p class="note">נתוני המשחק: <a href="${FB[g.i]?'https://basket.co.il/game-zone.asp?GameId='+FB[g.i].id:'https://basket.co.il/team.asp?TeamId=2122'}" target="_blank" rel="noopener">אתר מנהלת הליגה</a>. MVP: המדד הגבוה ביותר בקבוצה המנצחת.</p>`}
 

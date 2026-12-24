@@ -93,7 +93,10 @@ async function scenario(label, when) {
         for (const r of pl) if (!txt.includes(r[1])) { fail(`game sheet ${g.d}: ${r[1]} is missing from the statistics table`); break; }
         const tot = box.querySelector('tr.tot'), pts = sum(rows.map((r) => r[4]));
         if (!tot || +tot.cells[2].textContent !== pts || pts !== (side === 'u' ? g.us : g.th)) fail(`game sheet ${g.d}: the totals row of the statistics table does not show the final score`);
-        const width = box.querySelector('thead tr').cells.length;
+        const head = [...box.querySelectorAll('thead tr')], span = (tr) => [...tr.cells].reduce((n, c) => n + (c.colSpan || 1), 0), width = span(head[0]);
+        if (head.length !== 2 || [...head[0].cells].filter((c) => c.colSpan > 1).reduce((n, c) => n + c.colSpan, 0) !== head[1].cells.length) fail(`game sheet ${g.d}: the two header rows of the statistics table do not line up`);
+        const pc = (m, a) => (a ? Math.round((m / a) * 100) : 0), want = [[5, 6], [7, 8], [9, 10]].map(([m, a]) => `${sum(rows.map((r) => r[m]))}/${sum(rows.map((r) => r[a]))} ${pc(sum(rows.map((r) => r[m])), sum(rows.map((r) => r[a])))}`).join(' ');
+        if (tot && [3, 5, 7].map((i) => `${tot.cells[i].textContent} ${tot.cells[i + 1].textContent}`).join(' ') !== want) fail(`game sheet ${g.d}: shooting totals or percentages in the statistics table are wrong (expected ${want})`);
         for (const tr of box.querySelectorAll('tbody tr')) { const n = [...tr.cells].reduce((s, c) => s + (c.colSpan || 1), 0); if (n !== width) { fail(`game sheet ${g.d}: a statistics row has ${n} cells, the header has ${width}`); break; } }
       }
     } else if (g.done && FB[g.i] === undefined && doc.querySelector('#sp #fb-s')) fail(`game sheet ${g.d}: a statistics table is shown without data`);
