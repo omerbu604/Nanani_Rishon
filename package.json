@@ -1,0 +1,36 @@
+{
+  "name": "nahanani-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "נהנהני ראשון לציון — season 2026–27 app (PWA + Capacitor)",
+  "homepage": "https://nahanani-app.vercel.app",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "deploy": "npm run verify && npx --yes vercel@latest deploy --prod --yes",
+    "sync": "npm run build && cap sync",
+    "android": "npm run sync && cap open android",
+    "ios": "npm run sync && cap open ios",
+    "icons": "node scripts/icons.mjs",
+    "icons:native": "npx --yes @capacitor/assets@latest generate --assetPath resources --android --ios",
+    "check": "node scripts/check-data.mjs && node scripts/smoke.mjs",
+    "verify": "npm run build && npm run check",
+    "status": "node scripts/status.mjs",
+    "live": "node scripts/live.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "jsdom": "^31.3.0",
+    "sharp": "^0.35.6"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

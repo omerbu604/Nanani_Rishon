@@ -1,0 +1,10 @@
+# Same line endings everywhere, so a build on any machine gives the same version id
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp4 binary
+*.woff2 binary
+*.ico binary
+*.jar binary
+gradlew.bat text eol=crlf

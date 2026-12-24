@@ -1,0 +1,12 @@
+{
+  "appId": "com.rishonlezion.nahanani",
+  "appName": "נהנהני ראשון לציון",
+  "webDir": "www",
+  "backgroundColor": "#0f1117",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

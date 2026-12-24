@@ -1,0 +1,7 @@
+# Not needed to build the web app in the cloud
+android
+ios
+resources
+index.artifact.html
+www
+node_modules

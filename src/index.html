@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-build="__VERSION__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>נהנהני ראשון לציון</title>
+<meta name="description" content="האפליקציה של נהנהני ראשון לציון לעונת 2026–27: משחקים ותוצאות, סטטיסטיקה, סגל, מדיה, טבלה ויום משחק.">
+<meta name="theme-color" content="#0f1117">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+
+<!-- installable app (PWA) -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="נהנהני ראשל״צ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- build:splash -->
+
+<!-- link preview (WhatsApp etc.) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="נהנהני ראשון לציון">
+<meta property="og:description" content="משחקים ותוצאות, סטטיסטיקה, סגל, מדיה וטבלה – עונת 2026–27. אפשר להתקין במסך הבית.">
+<!-- build:og -->
+
+<link rel="preload" href="fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/shell.css">
+</head>
+<body>
+<header><div class="wrap hd">
+  <div id="logo"></div>
+  <div><h1>נהנהני ראשון לציון</h1><small>ליגת Winner סל · עונת 2026–27</small></div>
+  <div class="tabs" id="tt"></div>
+</div></header>
+
+<main class="wrap">
+<section class="v" id="v-home">
+  <div class="inst card" id="inst" hidden></div>
+  <div class="hero">
+    <svg class="court" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><circle cx="600" cy="150" r="230"/><circle cx="600" cy="150" r="90"/><rect x="430" y="90" width="170" height="120"/><circle cx="430" cy="150" r="60"/><line x1="0" y1="150" x2="140" y2="150"/><circle cx="0" cy="150" r="70"/></g></svg>
+    <div>
+      <div style="font-weight:700;opacity:.9">מאזן בליגה</div>
+      <div class="rec" id="rec"></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="ticket" id="next"></div>
+  </div>
+  <h2>המשחק האחרון</h2>
+  <div id="last"></div>
+  <div id="hep"></div>
+  <h2>התובנה של השבוע</h2>
+  <div id="hins"></div>
+  <h2>מובילי הקבוצה</h2>
+  <div class="ldrs" id="ldrs"></div>
+</section>
+
+<section class="v" id="v-games">
+  <h2>משחקים ותוצאות</h2>
+  <div class="seg" id="gf"></div>
+  <div class="games" id="gl"></div>
+</section>
+
+<section class="v" id="v-stats">
+  <h2>תובנות וניתוחים</h2>
+  <div class="ins" id="ins"></div>
+  <h2>סטטיסטיקה קבוצתית</h2>
+  <div class="kpis" id="kpis"></div>
+  <h2>אנחנו מול היריבות · למשחק</h2>
+  <div class="card"><div class="lg2"><span style="color:var(--or)">נהנהני ראשון לציון</span><span style="color:var(--mute)">היריבות</span></div><div class="duel" id="duel"></div></div>
+  <h2>פלוס/מינוס לפי משחק</h2>
+  <div class="card"><div class="pm" id="pm"></div>
+  <p class="note">הפרש הנקודות של הקבוצה בכל משחק ליגה. </p></div>
+  <h2>קליעות עונשין</h2>
+  <div class="card"><div class="rk" id="ftb"></div><p class="note">קליעות/ניסיונות לכל העונה, ואחוז. ממוין לפי מספר הניסיונות.</p></div>
+  <h2>מובילים בקטגוריות</h2>
+  <div class="seg" id="cf"></div>
+  <div class="card"><div class="rk" id="rk"></div></div>
+  <h2>כל השחקנים · ממוצע למשחק</h2>
+  <div class="seg" id="tf"></div>
+  <div class="card scroll"><table id="st"></table></div>
+  <p class="note">לחצו על כותרת עמודה כדי למיין. ק/נ = קליעות/ניסיונות.</p>
+</section>
+
+<section class="v" id="v-players">
+  <h2>הסגל</h2>
+  <div class="pl" id="pl"></div>
+  <p class="note">מאמן ראשי: גיא קפלן · עוזר מאמן: שלומי שקד</p>
+  <h2>לוגו ותמונות</h2>
+  <div class="card">
+    <p style="margin:0 0 12px">אפשר להוסיף כאן לוגו אחר ותמונות שחקנים מהמכשיר שלכם. הם נשמרים בדפדפן הזה בלבד.</p>
+    <div class="up">
+      <label>העלאת לוגו<input type="file" accept="image/*" id="upL"></label>
+      <label>תמונה לשחקן<input type="file" accept="image/*" id="upP"></label>
+      <select id="upS" style="min-height:44px;font:16px Heebo;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 10px"></select>
+      <button id="upX" style="min-height:44px;padding:0 14px;color:var(--mute)">איפוס</button>
+    </div>
+  </div>
+</section>
+
+<section class="v" id="v-media">
+  <h2>מדיה</h2>
+  <div class="seg" id="mf"></div>
+  <div class="md" id="md"></div>
+  <p class="note">הקישורים נפתחים באתרי המקור. הסיכומים כתובים במילים שלנו.</p>
+</section>
+
+<section class="v" id="v-gameday"><div id="gd"></div></section>
+
+<section class="v" id="v-table">
+  <h2>טבלת ליגת Winner סל</h2>
+  <div class="card scroll"><table id="tb"></table></div>
+  <p class="note">מצב הטבלה ב־23.12, בסיום המחזור העשירי. הפועל תל אביב מעלינו בזכות הניצחון במפגש הישיר. מכבי תל אביב והפועל באר שבע/דימונה שיחקו 9 משחקים, ושאר הקבוצות 10. ניצחון = 2 נק׳, הפסד = 1 נק׳.</p>
+</section>
+
+<p class="note">נתונים נכונים ל־23 בדצמבר 2026, בסיום המחזור העשירי, לפי <a href="https://basket.co.il/team.asp?TeamId=2122" target="_blank" rel="noopener">אתר מנהלת הליגה</a>.</p>
+<p class="note foot" id="foot" hidden></p>
+</main>
+
+<nav class="bot" id="bn"></nav>
+<button class="gdb" id="gdb" hidden aria-label="Game day"><span class="bub" id="gdbb"></span><span class="gdv"><video id="gdvid" muted playsinline loop preload="auto" aria-hidden="true"></video></span><span class="gds" id="gdbs"></span></button>
+<div class="sh" id="sh"><div class="sp" id="sp" role="dialog" aria-modal="true"></div></div>
+
+<script src="js/app.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>
