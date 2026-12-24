@@ -46,7 +46,9 @@ jobs:
       - name: Publish to Vercel
         run: npx --yes vercel@latest deploy --prod --yes
 
+      # Builds the same version here (the build needs the installed packages) and compares it with the site.
       - name: Check that the site shows the new version
         run: |
-          node scripts/build.mjs
-          node scripts/live.mjs
+          npm ci --no-audit --no-fund
+          npm run build
+          npm run live
