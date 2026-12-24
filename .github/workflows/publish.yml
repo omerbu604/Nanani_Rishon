@@ -1,0 +1,52 @@
+# Publishes the app: every push to main goes to the live site on Vercel.
+#
+# Vercel runs `npm run verify` itself (see vercel.json) and keeps the previous
+# version on the site when a check fails. The last step waits until the site
+# really shows the new version.
+#
+# Needs three repository secrets (Settings -> Secrets and variables -> Actions):
+#   VERCEL_TOKEN       an access token made at https://vercel.com/account/tokens
+#   VERCEL_ORG_ID      the id of the Vercel account that holds the project
+#   VERCEL_PROJECT_ID  the id of the Vercel project `nahanani-app`
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publish at a time, in the order of the pushes, so an older push can never land on top of a newer one.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check that the Vercel access token is set
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::The repository secret VERCEL_TOKEN is missing or empty. Make a token at https://vercel.com/account/tokens and save it under Settings -> Secrets and variables -> Actions -> VERCEL_TOKEN. Nothing was published."
+            exit 1
+          fi
+
+      - name: Publish to Vercel
+        run: npx --yes vercel@latest deploy --prod --yes
+
+      - name: Check that the site shows the new version
+        run: |
+          node scripts/build.mjs
+          node scripts/live.mjs

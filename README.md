@@ -26,11 +26,13 @@ npm run sync      # build + copy www/ into the Android and iOS projects
 
 The code is on GitHub: <https://github.com/omerbu604/Nanani_Rishon>. The site is hosted on Vercel, which runs `npm run verify` before it publishes; if a check fails, the site keeps the previous version.
 
-**Every push to `main` is meant to be published automatically**, a minute or two after the push. That needs the Vercel project to be connected to the GitHub repository (Vercel → project `nahanani-app` → Settings → Git). `npm run live` tells whether the site shows the latest version. Until the connection exists, publish from this PC: `git pull`, then `npm run deploy`.
+**Every push to `main` is published automatically**, a minute or two after the push. GitHub does it: the action in [`.github/workflows/publish.yml`](.github/workflows/publish.yml) sends the push to Vercel and then waits until the site shows the new version. Each run is listed at <https://github.com/omerbu604/Nanani_Rishon/actions>; a red run means that push was not published and the site still shows the previous version.
+
+The action signs in to Vercel with an access token kept as the repository secret `VERCEL_TOKEN` (GitHub → the repository → Settings → Secrets and variables → Actions). If the token is deleted or expires, publishing stops: make a new one at <https://vercel.com/account/tokens> and save it under the same name. The Vercel project is not connected to the GitHub repository in Vercel's own settings, and does not need to be.
+
+`npm run live` tells whether the site shows the latest version. `npm run deploy` always works as a manual way to publish from this PC (`git pull` first).
 
 Phones that installed the app get the new version the next time the app is opened (it refreshes itself a moment after opening, or shows "יש עדכון חדש" if the person is already using it).
-
-`npm run deploy` always works as a manual way to publish from this PC.
 
 ## How the data stays current (automatic)
 
@@ -69,6 +71,7 @@ src/                 the app (edit here)
 resources/           icon master (icon.svg) and store/native icon sources
 scripts/             build.mjs, check-data.mjs, smoke.mjs, status.mjs, boxscore.mjs, live.mjs, serve.mjs, icons.mjs
 docs/updates.md      the rules the automatic updates follow
+.github/workflows/   publish.yml – publishes every push to main (see "How the app gets published")
 CLAUDE.md            short orientation for Claude sessions that work on this project
 www/                 build output (generated, not edited)
 android/  ios/       native projects (Capacitor). Their settings are kept; only the web files inside are replaced by `npm run sync`

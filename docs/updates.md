@@ -156,7 +156,7 @@ npm run live                            # waits until the new version is on the 
 
 - Push to **`main`**. Not to another branch, and no pull request: the site is published from `main` only, a minute or two after the push.
 - If the push is refused because `main` moved, `git pull --rebase origin main`, run `npm run verify` again, push again. Never force-push.
-- If `npm run live` does not see the new version after its wait, say so in the report. The site then still shows the previous version, which is safe.
+- If `npm run live` does not see the new version after its wait, say so in the report and tell the owner to look at the newest run at <https://github.com/omerbu604/Nanani_Rishon/actions> – that is where the push gets published, and a red run says why it was not. The site then still shows the previous version, which is safe.
 
 ## 10. Report
 
